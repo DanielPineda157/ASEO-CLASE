@@ -718,3 +718,5 @@ select.form-control{cursor:pointer}
 .role-card-reg.selected span{color:var(--green-dark)}
 .role-card-reg.locked{opacity:.5;cursor:not-allowed}
 .role-card-reg.locked:hover{border-color:var(--border);background:var(--bg)}
+
+<link rel="stylesheet" href="css/style.css">
