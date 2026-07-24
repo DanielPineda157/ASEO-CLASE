@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AseoClase · SENA Girardot</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png"/>
+<link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png"/>
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icons/favicon-180.png"/>
+<link rel="manifest" href="manifest.json"/>
+<meta name="theme-color" content="#39A900"/>
+<meta name="description" content="AseoClase · Plataforma de gestión de limpieza y orden en ambientes de formación del SENA Girardot"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/styles.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+// ══ RELOJ EN TIEMPO REAL ══
+function actualizarFechaHora(){
+  const el = document.getElementById('tbDate');
+  if(!el) return;
+  const now = new Date();
+  const dias = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const meses = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const dia    = dias[now.getDay()];
+  const fecha  = now.getDate();
+  const mes    = meses[now.getMonth()];
+  const anio   = now.getFullYear();
+  const hh     = now.getHours().toString().padStart(2,'0');
+  const mm     = now.getMinutes().toString().padStart(2,'0');
+  const ss     = now.getSeconds().toString().padStart(2,'0');
+  el.innerHTML = dia+' '+fecha+' '+mes+' '+anio
+    +' &nbsp;·&nbsp; '
+    +'<span style="font-variant-numeric:tabular-nums;color:var(--green-dark);font-weight:600">'
+    +hh+':'+mm+':'+ss+'</span>';
+}
+actualizarFechaHora();
+setInterval(actualizarFechaHora, 1000);
+</script>
+</head>
+<body>
+
+<!-- ════════ SPLASH ════════ -->
+<div id="splash">
+  <div class="sp-card">
+    <img class="sp-logo" src="assets/img/logo_sena.png" alt="SENA"/>
+    <div class="sp-eyebrow">Servicio Nacional de Aprendizaje</div>
+    <div class="sp-title">Aseo Clase</div>
+    <div class="sp-sub">Plataforma de gestión de limpieza<br>y orden en ambientes de formación</div>
+    <div class="sp-divider"></div>
+    <div class="sp-sede">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+      Centro Regional Girardot · Cundinamarca
+    </div>
+    <button class="sp-btn" onclick="enterApp()">
+      Ingresar
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+    <div class="sp-version">v1.0 · 2026</div>
+  </div>
+</div>
+
+
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen" class="show">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-wrap">
+        <img src="assets/img/logo_sena.png" alt="SENA"/>
+      </div>
+    </div>
+    <div class="auth-title">Aseo Clase · SENA</div>
+    <div class="auth-sub">Centro Regional Girardot · Cundinamarca</div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-btn-login"   onclick="authTab('login')">Iniciar sesión</button>
+      <button class="auth-tab"        id="tab-btn-register" onclick="authTab('register')">Registrarse</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="auth-form" id="form-login">
+      <div class="auth-error" id="login-error"></div>
+      <div class="auth-field">
+        <label>Número de documento</label>
+        <div class="input-icon-wrap">
+          <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8.5" cy="10.5" r="1.8"/><path d="M13 10h5M13 14h5M5.5 16c.6-1.6 1.9-2.5 3-2.5s2.4.9 3 2.5"/></svg>
+          <input type="text" id="login-doc" class="has-icon" placeholder="Tu número de documento"
+            onkeydown="if(event.key==='Enter')doLogin()"/>
+        </div>
+      </div>
+      <div class="auth-field">
+        <label>Contraseña</label>
+        <div class="input-icon-wrap">
+          <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
+          <input type="password" id="login-pass" class="has-icon has-toggle" placeholder="••••••••"
+            onkeydown="if(event.key==='Enter')doLogin()"/>
+          <button type="button" class="pw-toggle" onclick="togglePwVisibility('login-pass', this)" tabindex="-1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <button class="auth-btn" onclick="doLogin()">Ingresar</button>
+      <div class="auth-link"><a onclick="authTab('forgot')">¿Olvidaste tu contraseña?</a></div>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="auth-form hidden" id="form-register">
+      <div class="auth-error"   id="reg-error"></div>
+      <div class="auth-success" id="reg-ok"></div>
+      <div class="auth-field">
+        <label>Número de documento</label>
+        <div class="input-icon-wrap">
+          <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8.5" cy="10.5" r="1.8"/><path d="M13 10h5M13 14h5M5.5 16c.6-1.6 1.9-2.5 3-2.5s2.4.9 3 2.5"/></svg>
+          <input type="text" id="reg-doc" class="has-icon" placeholder="Tu número de documento"/>
+        </div>
+      </div>
+      <div class="auth-field">
+        <label>Nombre completo</label>
+        <div class="input-icon-wrap">
+          <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.5-6 8-6s8 2 8 6"/></svg>
+          <input type="text" id="reg-name" class="has-icon" placeholder="Tu nombre completo"/>
+        </div>
+      </div>
+      <div class="auth-field" id="reg-rol-field" style="display:none">
+        <label>Rol</label>
+        <div class="role-grid-reg">
+          <div class="role-card-reg locked" title="Se asigna automático si tu documento está en una ficha cargada">
+            <span class="rc-icon">🎓</span>
+            <span>Aprendiz</span>
+            <span class="rc-note">Automático</span>
+          </div>
+          <div class="role-card-reg" data-rol="instructor-transversal" onclick="seleccionarRolReg('instructor-transversal', this)">
+            <span class="rc-icon">📘</span>
+            <span>Instructor<br>Transversal</span>
+          </div>
+          <div class="role-card-reg" data-rol="instructor-lider" onclick="seleccionarRolReg('instructor-lider', this)">
+            <span class="rc-icon">👔</span>
+            <span>Instructor<br>Líder</span>
+          </div>
+        </div>
+        <input type="hidden" id="reg-rol-value" value=""/>
+      </div>
+      <div class="auth-field">
+        <label>Contraseña</label>
+        <div class="input-icon-wrap">
+          <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
+          <input type="password" id="reg-pass" class="has-icon has-toggle" placeholder="Mínimo 6 caracteres" oninput="actualizarFortalezaPass()"/>
+          <button type="button" class="pw-toggle" onclick="togglePwVisibility('reg-pass', this)" tabindex="-1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div class="pw-strength" id="reg-pw-strength" style="display:none">
+          <div class="pw-strength-bar"><div class="pw-strength-fill" id="reg-pw-fill"></div></div>
+          <span id="reg-pw-label">Fortaleza: —</span>
+        </div>
+      </div>
+      <button class="auth-btn" onclick="doRegister()">Crear cuenta</button>
+    </div>
+
+    <!-- FORGOT (oculto, se activa con link) -->
+    <div class="auth-form hidden" id="form-forgot">
+      <div class="auth-success" id="forgot-ok"></div>
+      <div class="auth-error"   id="forgot-error"></div>
+      <div class="auth-field">
+        <label>Número de documento</label>
+        <div class="input-icon-wrap">
+          <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8.5" cy="10.5" r="1.8"/><path d="M13 10h5M13 14h5M5.5 16c.6-1.6 1.9-2.5 3-2.5s2.4.9 3 2.5"/></svg>
+          <input type="text" id="forgot-doc" class="has-icon" placeholder="Tu número de documento"/>
+        </div>
+      </div>
+      <button class="auth-btn" onclick="doForgot()">Recuperar contraseña</button>
+      <div class="auth-link"><a onclick="authTab('login')">← Volver</a></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ROLES SCREEN -->
+<div id="roles-screen">
+  <div style="text-align:center;margin-bottom:32px">
+    <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:20px">
+      <div style="width:40px;height:40px;border-radius:9px;background:var(--green);display:flex;align-items:center;justify-content:center">
+        <img src="assets/img/logo_sena.png" style="width:28px;height:28px;object-fit:contain"/>
+      </div>
+      <div style="text-align:left">
+        <div style="font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3)">Aseo Clase</div>
+        <div style="font-size:.65rem;color:var(--text-3)">SENA Girardot</div>
+      </div>
+    </div>
+    <div class="roles-title">Selecciona tu rol para continuar</div>
+    <div class="roles-sub">Elige el rol con el que deseas ingresar al sistema</div>
+  </div>
+  <div class="roles-grid">
+    <div class="role-card aprendiz" onclick="seleccionarRol('aprendiz')">
+      <div class="role-avatar">🎓</div>
+      <div class="role-name">Aprendiz</div>
+      <div class="role-desc">Consulta tu información, asistencias y turno de aseo</div>
+    </div>
+    <div class="role-card vocero" onclick="seleccionarRol('vocero')">
+      <div class="role-avatar">📢</div>
+      <div class="role-name">Vocero</div>
+      <div class="role-desc">Gestiona asistencias y consulta de sorteos</div>
+    </div>
+    <div class="role-card instructor-lider" onclick="seleccionarRol('instructor-lider')">
+      <div class="role-avatar">👔</div>
+      <div class="role-name">Instructor Líder</div>
+      <div class="role-desc">Administración completa del sistema</div>
+    </div>
+    <div class="role-card instructor-transversal" onclick="seleccionarRol('instructor-transversal')">
+      <div class="role-avatar">📋</div>
+      <div class="role-name">Instructor Transversal</div>
+      <div class="role-desc">Gestión y consulta de información</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ APP ════════ -->
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-top">
+      <div class="sb-logo-wrap">
+        <img src="assets/img/logo_sena.png" alt="SENA"/>
+      </div>
+      <div class="sb-brand">
+        <strong>Aseo Clase</strong>
+        <small>SENA Girardot</small>
+      </div>
+    </div>
+
+    <nav class="sb-nav">
+      <div class="nav-group-label">Principal</div>
+      <div class="nav-link active" data-view="inicio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Panel
+      </div>
+      <div class="nav-link" data-view="programacion">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Programación
+        <span class="nav-pill">3</span>
+      </div>
+      <div class="nav-link" data-view="registros">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+        Registros
+      </div>
+
+      <div class="nav-group-label">Gestión</div>
+      <div class="nav-link" data-view="lista">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        Llamado a Lista
+      </div>
+      <div class="nav-link" data-view="reportes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Reportes
+      </div>
+      <div class="nav-group-label">Sistema</div>
+      <div class="nav-link" data-view="admin" id="nav-admin" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M12 14c-6 0-8 2-8 4v1h16v-1c0-2-2-4-8-4z"/><path d="M18.5 2.5l1 1-7 7-3-1 1-3 8-4z"/></svg>
+        Administración
+      </div>
+    </nav>
+
+    <div class="sb-footer">
+      <div class="sb-user">
+        <div class="sb-avatar">DP</div>
+        <div class="sb-user-info">
+          <strong class="user-name">Usuario</strong>
+          <small class="user-role-label">—</small>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-col">
+    <div class="topbar">
+      <div class="tb-title" id="tbTitle">Panel</div>
+      <div class="tb-date" id="tbDate"></div>
+
+      <!-- SEARCH -->
+      <div class="tb-search" id="tbSearchWrap">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="tbSearchInput" type="text" placeholder="Buscar aula, responsable, ficha…" oninput="buscarGlobal(this.value)" onfocus="mostrarResultados()" />
+        <span class="tb-search-clear" id="searchClear" onclick="limpiarBusqueda()" style="display:none">×</span>
+      </div>
+      <div class="search-dropdown" id="searchDropdown"></div>
+
+      <div class="tb-badge">Sistema activo</div>
+
+      <div class="tb-icon" onclick="openOverlay('notifs')" title="Notificaciones">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <div class="tb-notif-dot"></div>
+      </div>
+
+      <!-- USER MENU TRIGGER -->
+      <div class="tb-user-btn" id="tbUserBtn" onclick="toggleUserMenu()">
+        <div class="sb-avatar" style="width:30px;height:30px;font-size:.65rem">DP</div>
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+
+    <!-- USER DROPDOWN -->
+    <div class="user-dropdown" id="userDropdown">
+      <div class="ud-header">
+        <div class="sb-avatar" style="width:38px;height:38px;font-size:.8rem">DP</div>
+        <div>
+          <div class="user-name" style="font-size:.85rem;font-weight:700;color:var(--text)">Usuario</div>
+          <div class="user-role-label" style="font-size:.7rem;color:var(--text-3)">—</div>
+        </div>
+      </div>
+      <div class="ud-divider"></div>
+      <div class="ud-item" onclick="closeUserMenu();openOverlay('perfil')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Mi perfil
+      </div>
+      <div class="ud-item" onclick="closeUserMenu();openOverlay('config')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        Configuración
+      </div>
+      <div class="ud-item" onclick="closeUserMenu();openOverlay('notifs')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+        Notificaciones
+        <span style="margin-left:auto;background:var(--orange);color:#fff;font-size:.6rem;font-weight:700;padding:1px 7px;border-radius:99px" id="ud-notif-count">3</span>
+      </div>
+      <div class="ud-divider"></div>
+      <div class="ud-item danger" onclick="openOverlay('cerrarSesion')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Cerrar sesión
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- VIEW: PANEL -->
+      <div class="view active" id="view-inicio">
+        <div class="page-hd">
+          <h1>Panel principal</h1>
+          <p>Resumen del turno de hoy · Miércoles 17 de junio de 2026</p>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat">
+            <div class="stat-label">Ambientes</div>
+            <div class="stat-val" id="kpi-amb">0</div>
+            <div class="stat-meta">Total activos hoy</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Completadas</div>
+            <div class="stat-val green" id="kpi-ok">0</div>
+            <div class="stat-meta up">↑ 3 más que ayer</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Pendientes</div>
+            <div class="stat-val orange" id="kpi-pend">0</div>
+            <div class="stat-meta dn">Requieren atención</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Cumplimiento</div>
+            <div class="stat-val green" id="kpi-pct">0%</div>
+            <div class="stat-meta up">Meta: 90%</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-hd">
+              <div class="card-hd-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                Turno de hoy
+              </div>
+              <div class="card-actions">
+                <div class="chip active" onclick="filtrarTabla('all',this)">Todos</div>
+                <div class="chip" onclick="filtrarTabla('ok',this)">OK</div>
+                <div class="chip orange" onclick="filtrarTabla('pend',this)">Pendientes</div>
+              </div>
+            </div>
+            <table>
+              <thead><tr><th>Aula</th><th>Responsable</th><th>Jornada</th><th>Estado</th></tr></thead>
+              <tbody id="turnoBody">
+                <tr data-st="ok"><td><div class="cell-main">Aula 101</div><div class="cell-sub">Ficha 2745831</div></td><td>María López</td><td><span class="jornada man">Mañana</span></td><td><span class="badge ok">Completado</span></td></tr>
+                <tr data-st="ok"><td><div class="cell-main">Aula 205</div><div class="cell-sub">Ficha 2745831</div></td><td>Carlos Reyes</td><td><span class="jornada man">Mañana</span></td><td><span class="badge ok">Completado</span></td></tr>
+                <tr data-st="pend"><td><div class="cell-main">Aula 301 – Sistemas</div><div class="cell-sub">Ficha 2712945</div></td><td>Diana Morales</td><td><span class="jornada tar">Tarde</span></td><td><span class="badge pend">Pendiente</span></td></tr>
+                <tr data-st="pend"><td><div class="cell-main">Aula 103 – Admin</div><div class="cell-sub">Ficha 2712945</div></td><td>Andrés Vargas</td><td><span class="jornada tar">Tarde</span></td><td><span class="badge pend">Pendiente</span></td></tr>
+                <tr data-st="ok"><td><div class="cell-main">Aula 202</div><div class="cell-sub">Ficha 2758210</div></td><td>Laura Gómez</td><td><span class="jornada man">Mañana</span></td><td><span class="badge ok">Completado</span></td></tr>
+                <tr data-st="ok"><td><div class="cell-main">Aula 204</div><div class="cell-sub">Ficha 2758210</div></td><td>Sebastián Cruz</td><td><span class="jornada tar">Tarde</span></td><td><span class="badge ok">Completado</span></td></tr>
+                <tr data-st="ok"><td><div class="cell-main">Aula 102</div><div class="cell-sub">Ficha 2798340</div></td><td>Valentina Ríos</td><td><span class="jornada noc">Noche</span></td><td><span class="badge ok">Completado</span></td></tr>
+                <tr data-st="pend"><td><div class="cell-main">Aula 306 – Salud</div><div class="cell-sub">Ficha 2798340</div></td><td>Miguel Torres</td><td><span class="jornada noc">Noche</span></td><td><span class="badge pend">Pendiente</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <div class="card-hd">
+              <div class="card-hd-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                Actividad reciente
+              </div>
+            </div>
+            <div id="actividad-reciente-body">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-hd-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              <span id="cumplimiento-title">Cumplimiento por ficha</span>
+            </div>
+          </div>
+          <div style="padding:16px 18px;display:flex;flex-direction:column;gap:12px" id="cumplimiento-body">
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW: PROGRAMACIÓN -->
+      <div class="view" id="view-programacion">
+        <div class="page-hd">
+          <h1>Programación</h1>
+          <p>Asigna y gestiona las tareas de aseo por ambiente y ficha</p>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-hd-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Nueva asignación
+            </div>
+          </div>
+          <div style="padding:18px">
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">Ambiente</label>
+                <select id="f-amb" class="form-control">
+                  <option value="">Seleccionar ambiente…</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Ficha</label>
+                <select id="f-fich" class="form-control">
+                  <option value="">Seleccionar ficha…</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Responsable</label>
+                <input type="text" id="f-resp" class="form-control" placeholder="Nombre del aprendiz…"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Jornada</label>
+                <select id="f-hora" class="form-control">
+                  <option value="Mañana">Mañana</option>
+                  <option value="Tarde">Tarde</option>
+                  <option value="Noche">Noche</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Fecha</label>
+                <input type="date" id="f-fecha" class="form-control"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Turno</label>
+                <select id="f-turno" class="form-control">
+                  <option>Mañana</option><option>Tarde</option><option>Ambos</option>
+                </select>
+              </div>
+              <div class="form-group full">
+                <label class="form-label">Observaciones</label>
+                <textarea id="f-obs" class="form-control" placeholder="Indicaciones especiales, insumos requeridos…"></textarea>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:16px">
+              <button class="btn primary" onclick="guardar()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 11l3 3L22 4"/></svg>
+                Guardar
+              </button>
+              <button class="btn ghost" onclick="limpiar()">Limpiar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-hd-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Asignaciones del día
+            </div>
+            <span class="chip orange" id="prog-pend-count" style="display:none">0 pendientes</span>
+          </div>
+          <table>
+            <thead><tr><th>Aula</th><th>Responsable</th><th>Ficha</th><th>Jornada</th><th>Estado</th><th></th></tr></thead>
+            <tbody id="progBody">
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- VIEW: REGISTROS -->
+      <div class="view" id="view-registros">
+        <div class="page-hd">
+          <h1>Registros</h1>
+          <p>Historial completo de actividades — Junio 2026</p>
+        </div>
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-hd-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Historial
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>#</th><th>Aula</th><th>Responsable</th><th>Ficha</th><th>Jornada</th><th>Estado</th></tr></thead>
+            <tbody>
+              <tr><td style="color:var(--text-3);font-size:.72rem">001</td><td><div class="cell-main">Aula 101</div></td><td>María López</td><td>2745831</td><td><span class="jornada man">Mañana</span></td><td><span class="badge ok">Completado</span></td></tr>
+              <tr><td style="color:var(--text-3);font-size:.72rem">002</td><td><div class="cell-main">Aula 205</div></td><td>Carlos Reyes</td><td>2745831</td><td><span class="jornada man">Mañana</span></td><td><span class="badge ok">Completado</span></td></tr>
+              <tr><td style="color:var(--text-3);font-size:.72rem">003</td><td><div class="cell-main">Aula 301 – Sistemas</div></td><td>Diana Morales</td><td>2712945</td><td><span class="jornada tar">Tarde</span></td><td><span class="badge pend">Pendiente</span></td></tr>
+              <tr><td style="color:var(--text-3);font-size:.72rem">004</td><td><div class="cell-main">Aula 103 – Admin</div></td><td>Andrés Vargas</td><td>2712945</td><td><span class="jornada tar">Tarde</span></td><td><span class="badge pend">Pendiente</span></td></tr>
+              <tr><td style="color:var(--text-3);font-size:.72rem">005</td><td><div class="cell-main">Aula 202</div></td><td>Laura Gómez</td><td>2758210</td><td><span class="jornada man">Mañana</span></td><td><span class="badge ok">Completado</span></td></tr>
+              <tr><td style="color:var(--text-3);font-size:.72rem">006</td><td><div class="cell-main">Aula 204</div></td><td>Sebastián Cruz</td><td>2758210</td><td><span class="jornada tar">Tarde</span></td><td><span class="badge ok">Completado</span></td></tr>
+              <tr><td style="color:var(--text-3);font-size:.72rem">007</td><td><div class="cell-main">Aula 102</div></td><td>Valentina Ríos</td><td>2798340</td><td><span class="jornada noc">Noche</span></td><td><span class="badge ok">Completado</span></td></tr>
+              <tr><td style="color:var(--text-3);font-size:.72rem">008</td><td><div class="cell-main">Aula 306 – Salud</div></td><td>Miguel Torres</td><td>2798340</td><td><span class="jornada noc">Noche</span></td><td><span class="badge pend">Pendiente</span></td></tr>
+              <tr><td style="color:var(--text-3);font-size:.72rem">009</td><td><div class="cell-main">Aula 101</div></td><td>Carmen Pinto</td><td>2712945</td><td><span class="jornada man">Mañana</span></td><td><span class="badge ok">Completado</span></td></tr>
+              <tr><td style="color:var(--text-3);font-size:.72rem">010</td><td><div class="cell-main">Aula 202</div></td><td>María López</td><td>2745831</td><td><span class="jornada tar">Tarde</span></td><td><span class="badge ok">Completado</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- VIEW: LISTA -->
+      <div class="view" id="view-lista">
+        <div class="page-hd">
+          <h1>Llamado a lista</h1>
+          <p>Carga el registro de aprendices desde Excel y registra la asistencia por ficha</p>
+        </div>
+
+        <!-- Upload Excel -->
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-hd-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Cargar registro Excel
+            </div>
+            <div class="card-actions">
+              <select id="ficha-select" class="chip" style="border:1px solid var(--border);border-radius:99px;padding:4px 10px;font-size:.68rem;background:var(--bg);cursor:pointer">
+                <option value="">Seleccionar ficha…</option>
+                <option value="3238063">Ficha 3238063</option>
+                <option value="2745831">Ficha 2745831</option>
+                <option value="2712945">Ficha 2712945</option>
+                <option value="2758210">Ficha 2758210</option>
+                <option value="2798340">Ficha 2798340</option>
+              </select>
+            </div>
+          </div>
+          <div style="padding:24px;display:flex;flex-direction:column;align-items:center;gap:16px">
+            <!-- Info: el admin carga las planillas -->
+          <div id="lista-sin-datos" style="width:100%;max-width:520px;border:1.5px dashed var(--border);border-radius:12px;padding:36px 24px;text-align:center;background:var(--bg)">
+            <div style="font-size:2rem;margin-bottom:10px">📋</div>
+            <div style="font-size:.9rem;font-weight:600;color:var(--text);margin-bottom:6px">Lista de aprendices no cargada</div>
+            <div style="font-size:.78rem;color:var(--text-3);line-height:1.6">
+              El administrador debe subir la planilla de asistencia desde<br/>
+              <strong style="color:var(--text-2)">Administración → Cargar planilla</strong><br/>
+              Una vez cargada, aparecerá aquí automáticamente.
+            </div>
+          </div>
+          <div id="excel-status" style="font-size:.78rem;color:var(--text-3)"></div>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row" id="lista-stats" style="display:none">
+          <div class="stat"><div class="stat-label">Total aprendices</div><div class="stat-val" id="st-total">0</div><div class="stat-meta">En la ficha</div></div>
+          <div class="stat"><div class="stat-label">Presentes</div><div class="stat-val green" id="st-pres">0</div><div class="stat-meta up">Asistieron</div></div>
+          <div class="stat"><div class="stat-label">Ausentes</div><div class="stat-val orange" id="st-aus">0</div><div class="stat-meta dn">Sin registrar</div></div>
+          <div class="stat"><div class="stat-label">Porcentaje</div><div class="stat-val green" id="st-pct">0%</div><div class="stat-meta">Asistencia</div></div>
+        </div>
+
+        <!-- Tabla aprendices -->
+        <div class="card" id="lista-tabla-card" style="display:none">
+          <div class="card-hd">
+            <div class="card-hd-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              Lista de aprendices
+              <span id="lista-ficha-badge" style="font-size:.68rem;font-weight:600;background:var(--green-light);color:var(--green-dark);padding:2px 8px;border-radius:99px;margin-left:4px"></span>
+            </div>
+            <div class="card-actions">
+              <button class="chip active" onclick="marcarTodos('P',this)">Todos presentes</button>
+              <button class="chip" onclick="exportarLista()">Exportar</button>
+            </div>
+          </div>
+          <table>
+            <thead><tr>
+              <th>#</th><th>Nombre / Documento</th><th>Estado</th><th>Marcar</th>
+            </tr></thead>
+            <tbody id="lista-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+            <!-- VIEW: REPORTES -->
+      <div class="view" id="view-reportes">
+        <div class="page-hd">
+          <h1>Reportes</h1>
+          <p>Seguimiento de asistencia y aseo por ficha y jornada</p>
+        </div>
+
+        <!-- Resumen general -->
+        <div class="stats-row">
+          <div class="stat">
+            <div class="stat-label">Fichas activas</div>
+            <div class="stat-val green" id="rep-fichas">—</div>
+            <div class="stat-meta">Cargadas en el sistema</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Sesiones hoy</div>
+            <div class="stat-val">12</div>
+            <div class="stat-meta">Ambientes programados</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Cumplimiento</div>
+            <div class="stat-val green">75%</div>
+            <div class="stat-meta up">Promedio del mes</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Aprendices</div>
+            <div class="stat-val" id="rep-aprendices">—</div>
+            <div class="stat-meta">En listas cargadas</div>
+          </div>
+        </div>
+
+        <!-- Tabla de fichas activas -->
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-hd-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Fichas en curso
+            </div>
+            <div class="card-actions">
+              <div class="chip active" onclick="filtrarFichas('todas',this)">Todas</div>
+              <div class="chip" onclick="filtrarFichas('MAÑANA',this)">Mañana</div>
+              <div class="chip" onclick="filtrarFichas('TARDE',this)">Tarde</div>
+              <div class="chip" onclick="filtrarFichas('NOCHE',this)">Noche</div>
+            </div>
+          </div>
+          <div id="rep-tabla-wrap">
+            <table>
+              <thead><tr>
+                <th>Ficha</th>
+                <th>Formación</th>
+                <th>Nivel</th>
+                <th>Jornada</th>
+                <th>Ambiente</th>
+                <th>Instructor Líder</th>
+                <th>Estado</th>
+              </tr></thead>
+              <tbody id="rep-fichas-body">
+                <tr><td colspan="7" style="text-align:center;color:var(--text-3);padding:32px;font-size:.82rem">
+                  Carga el Excel de fichas del SENA en <strong>Llamado a lista</strong> para ver los datos aquí.
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Cumplimiento por jornada -->
+        <div class="two-col">
+          <div class="card">
+            <div class="card-hd">
+              <div class="card-hd-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                Asistencia por jornada
+              </div>
+            </div>
+            <div style="padding:16px 18px;display:flex;flex-direction:column;gap:14px">
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+                  <span style="font-size:.8rem;font-weight:500;display:flex;align-items:center;gap:6px">
+                    <span class="jornada man">Mañana</span>
+                  </span>
+                  <span style="font-size:.78rem;font-weight:600;color:var(--green)" id="rep-pct-man">—</span>
+                </div>
+                <div class="prog"><div class="prog-fill" id="rep-bar-man" style="width:0%"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+                  <span style="font-size:.8rem;font-weight:500;display:flex;align-items:center;gap:6px">
+                    <span class="jornada tar">Tarde</span>
+                  </span>
+                  <span style="font-size:.78rem;font-weight:600;color:var(--orange)" id="rep-pct-tar">—</span>
+                </div>
+                <div class="prog"><div class="prog-fill orange" id="rep-bar-tar" style="width:0%"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+                  <span style="font-size:.8rem;font-weight:500;display:flex;align-items:center;gap:6px">
+                    <span class="jornada noc">Noche</span>
+                  </span>
+                  <span style="font-size:.78rem;font-weight:600;color:#5B34C4" id="rep-pct-noc">—</span>
+                </div>
+                <div class="prog"><div class="prog-fill" id="rep-bar-noc" style="width:0%;background:#7C5BF0"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd">
+              <div class="card-hd-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+                Ambientes más usados
+              </div>
+            </div>
+            <div style="padding:4px 0">
+              <div class="activity-item">
+                <div class="act-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><rect x="3" y="3" width="18" height="18" rx="2"/></svg></div>
+                <div class="act-body"><strong>Sede Principal - Bilingüismo</strong><span>Ficha 3238063 · Noche</span></div>
+              </div>
+              <div class="activity-item">
+                <div class="act-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><rect x="3" y="3" width="18" height="18" rx="2"/></svg></div>
+                <div class="act-body"><strong>Sede Principal - Tapete</strong><span>Múltiples fichas</span></div>
+              </div>
+              <div class="activity-item">
+                <div class="act-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><rect x="3" y="3" width="18" height="18" rx="2"/></svg></div>
+                <div class="act-body"><strong>Sede Centro 403</strong><span>Ficha 3238383 · Tarde</span></div>
+              </div>
+              <div class="activity-item" style="border-bottom:none">
+                <div class="act-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><rect x="3" y="3" width="18" height="18" rx="2"/></svg></div>
+                <div class="act-body"><strong>Sede La Mesa 202</strong><span>Ficha 3348541 · Mañana</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 11l3 3L22 4"/></svg>
+  <span id="toastMsg"></span>
+</div>
+
+<!-- MODAL NOTIFS -->
+<div class="overlay" id="notifs-overlay" onclick="closeOverlay('notifs')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-hd">
+      <h2>Notificaciones</h2>
+      <button class="modal-close" onclick="closeOverlay('notifs')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="notif-list">
+      <div style="padding:24px;text-align:center;font-size:.8rem;color:var(--text-3)">
+        No hay notificaciones nuevas
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CERRAR SESIÓN -->
+<div class="overlay" id="cerrarSesion-overlay" onclick="closeOverlay('cerrarSesion')">
+  <div class="modal" onclick="event.stopPropagation()" style="max-width:360px;text-align:center">
+    <div style="width:48px;height:48px;border-radius:12px;background:var(--orange-light);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;color:var(--orange)">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </div>
+    <h2 style="font-size:1rem;font-weight:700;margin-bottom:8px">¿Cerrar sesión?</h2>
+    <p style="font-size:.82rem;color:var(--text-2);margin-bottom:24px">Serás redirigido a la pantalla de inicio de la plataforma.</p>
+    <div style="display:flex;gap:10px">
+      <button class="btn ghost" style="flex:1" onclick="closeOverlay('cerrarSesion')">Cancelar</button>
+      <button class="btn" style="flex:1;background:var(--orange);color:#fff" onclick="cerrarSesion()">Sí, cerrar sesión</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL MI PERFIL -->
+<div class="overlay" id="perfil-overlay" onclick="closeOverlay('perfil')">
+  <div class="modal" onclick="event.stopPropagation()" style="max-width:400px">
+    <div class="modal-hd">
+      <h2>Mi perfil</h2>
+      <button class="modal-close" onclick="closeOverlay('perfil')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div style="padding:20px 0;display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;align-items:center;gap:14px">
+        <div class="sb-avatar" style="width:52px;height:52px;font-size:1rem" id="perfil-avatar">—</div>
+        <div>
+          <div style="font-size:1rem;font-weight:700;color:var(--text)" id="perfil-nombre">—</div>
+          <div style="font-size:.75rem;color:var(--text-3)" id="perfil-rol">—</div>
+        </div>
+      </div>
+      <div class="ud-divider"></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;justify-content:space-between;font-size:.82rem">
+          <span style="color:var(--text-3)">Número de documento</span>
+          <strong id="perfil-doc">—</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:.82rem" id="perfil-ficha-row">
+          <span style="color:var(--text-3)">Ficha</span>
+          <strong id="perfil-ficha">—</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:.82rem">
+          <span style="color:var(--text-3)">Cuenta creada</span>
+          <strong id="perfil-fecha">—</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIGURACIÓN -->
+<div class="overlay" id="config-overlay" onclick="closeOverlay('config')">
+  <div class="modal" onclick="event.stopPropagation()" style="max-width:400px">
+    <div class="modal-hd">
+      <h2>Configuración</h2>
+      <button class="modal-close" onclick="closeOverlay('config')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div style="padding:16px 0;display:flex;flex-direction:column;gap:14px">
+      <div class="auth-error" id="config-error"></div>
+      <div class="auth-success" id="config-ok"></div>
+      <div class="auth-field">
+        <label>Contraseña actual</label>
+        <div class="input-icon-wrap">
+          <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
+          <input type="password" id="config-pass-actual" class="has-icon has-toggle" placeholder="••••••••"/>
+          <button type="button" class="pw-toggle" onclick="togglePwVisibility('config-pass-actual', this)" tabindex="-1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="auth-field">
+        <label>Nueva contraseña</label>
+        <div class="input-icon-wrap">
+          <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
+          <input type="password" id="config-pass-nueva" class="has-icon has-toggle" placeholder="Mínimo 6 caracteres" oninput="actualizarFortalezaPassConfig()"/>
+          <button type="button" class="pw-toggle" onclick="togglePwVisibility('config-pass-nueva', this)" tabindex="-1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div class="pw-strength" id="config-pw-strength" style="display:none">
+          <div class="pw-strength-bar"><div class="pw-strength-fill" id="config-pw-fill"></div></div>
+          <span id="config-pw-label">Fortaleza: —</span>
+        </div>
+      </div>
+      <button class="auth-btn" onclick="cambiarPassword()">Actualizar contraseña</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+
+<!-- MODAL DETALLE FICHA -->
+<div class="overlay" id="ficha-detail-overlay" onclick="closeOverlay('ficha-detail')">
+  <div class="modal" onclick="event.stopPropagation()" style="max-width:720px;width:100%;max-height:85vh;overflow-y:auto">
+    <div class="modal-hd">
+      <div>
+        <h2 id="fd-title" style="font-size:.95rem;font-weight:700">Ficha</h2>
+        <div id="fd-sub" style="font-size:.75rem;color:var(--text-3);margin-top:2px"></div>
+      </div>
+      <button class="modal-close" onclick="closeOverlay('ficha-detail')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <!-- Stats rápidos -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px">
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:12px;text-align:center">
+        <div style="font-size:1.4rem;font-weight:800;color:var(--text)" id="fd-total">0</div>
+        <div style="font-size:.65rem;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em">Total</div>
+      </div>
+      <div style="background:var(--green-light);border:1px solid var(--green-mid);border-radius:var(--r);padding:12px;text-align:center">
+        <div style="font-size:1.4rem;font-weight:800;color:var(--green)" id="fd-pres">0</div>
+        <div style="font-size:.65rem;color:var(--green-dark);text-transform:uppercase;letter-spacing:.06em">Presentes</div>
+      </div>
+      <div style="background:var(--orange-light);border:1px solid #FFCCA8;border-radius:var(--r);padding:12px;text-align:center">
+        <div style="font-size:1.4rem;font-weight:800;color:var(--orange)" id="fd-aus">0</div>
+        <div style="font-size:.65rem;color:var(--orange);text-transform:uppercase;letter-spacing:.06em">Ausentes</div>
+      </div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:12px;text-align:center">
+        <div style="font-size:1.4rem;font-weight:800;color:#B06B00" id="fd-tarde">0</div>
+        <div style="font-size:.65rem;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em">Tarde</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div style="display:flex;gap:0;background:var(--bg);border-radius:var(--r);padding:3px;margin-bottom:16px">
+      <button class="auth-tab active" id="fd-tab-lista" onclick="fdTab('lista')" style="flex:1">Aprendices</button>
+      <button class="auth-tab" id="fd-tab-fotos" onclick="fdTab('fotos')" style="flex:1">Fotos / Evidencias</button>
+      <button class="auth-tab" id="fd-tab-info" onclick="fdTab('info')" style="flex:1">Info ficha</button>
+    </div>
+
+    <!-- Tab: Lista aprendices -->
+    <div id="fd-panel-lista">
+      <table style="width:100%;border-collapse:collapse;font-size:.8rem">
+        <thead>
+          <tr>
+            <th style="padding:8px 12px;background:var(--bg);color:var(--text-3);font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-align:left;border-bottom:1px solid var(--border)">#</th>
+            <th style="padding:8px 12px;background:var(--bg);color:var(--text-3);font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-align:left;border-bottom:1px solid var(--border)">Nombre</th>
+            <th style="padding:8px 12px;background:var(--bg);color:var(--text-3);font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-align:left;border-bottom:1px solid var(--border)">Documento</th>
+            <th style="padding:8px 12px;background:var(--bg);color:var(--text-3);font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-align:left;border-bottom:1px solid var(--border)">Jornada</th>
+            <th style="padding:8px 12px;background:var(--bg);color:var(--text-3);font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-align:left;border-bottom:1px solid var(--border)">Asistencia</th>
+          </tr>
+        </thead>
+        <tbody id="fd-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- Tab: Fotos -->
+    <div id="fd-panel-fotos" style="display:none">
+      <div style="margin-bottom:12px;display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:.8rem;color:var(--text-2)">Evidencias fotográficas del aseo</span>
+        <label style="cursor:pointer">
+          <div class="btn primary" style="pointer-events:none;font-size:.75rem;padding:6px 12px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            Subir foto
+          </div>
+          <input type="file" accept="image/*" multiple style="display:none" onchange="subirFotos(this)"/>
+        </label>
+      </div>
+      <div id="fd-fotos-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px">
+        <div style="text-align:center;padding:32px;color:var(--text-3);font-size:.78rem;grid-column:1/-1">
+          No hay fotos aún — sube evidencias del aseo
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: Info ficha -->
+    <div id="fd-panel-info" style="display:none">
+      <div style="display:flex;flex-direction:column;gap:10px" id="fd-info-content"></div>
+    </div>
+
+    <!-- Acciones -->
+    <div style="display:flex;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+      <button class="btn primary" onclick="exportarFichaDetalle()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Exportar lista
+      </button>
+      <button class="btn ghost" onclick="closeOverlay('ficha-detail')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
